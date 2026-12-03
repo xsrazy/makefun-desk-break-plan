@@ -249,6 +249,15 @@ def describe_plan(text: str) -> str:
     )
 
 
+def get_plan_text() -> str:
+    """Return the plan text exactly as stored in PLAN_TEXT.
+
+    One place owns the text the program validates and writes, so main
+    never reaches past the constant directly.
+    """
+    return PLAN_TEXT
+
+
 def output_path() -> str:
     """Resolve where entry.txt goes.
 
@@ -261,7 +270,8 @@ def output_path() -> str:
 
 def main() -> int:
     """Validate the plan, write it to entry.txt, and report what was done."""
-    problems = validate_plan(PLAN_TEXT)
+    text = get_plan_text()
+    problems = validate_plan(text)
     if problems:
         for problem in problems:
             print("INVALID: %s" % problem, file=sys.stderr)
@@ -269,9 +279,9 @@ def main() -> int:
     path = output_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(PLAN_TEXT)
+        handle.write(text)
     print("Wrote %s" % path)
-    print("Plan: %s" % describe_plan(PLAN_TEXT))
+    print("Plan: %s" % describe_plan(text))
     return 0
 
 
